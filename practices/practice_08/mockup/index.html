@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Макет Notify Mini — практика 8</title>
+    <style>
+      :root {
+        --ink: #1c1915;
+        --paper: #f3eadc;
+        --card: #fffaf2;
+        --line: #d7c7b0;
+        --signal: #b5471d;
+        --ok: #2b6a4a;
+        --muted: #6b5e50;
+        --focus: #1f4e79;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: "Palatino Linotype", Palatino, "Times New Roman", serif;
+        background: var(--paper);
+        color: var(--ink);
+      }
+      header, main { max-width: 880px; margin: 0 auto; padding: 24px 20px; }
+      h1 { font-size: 2rem; margin: 0 0 8px; }
+      p.lead { margin: 0 0 24px; color: var(--muted); }
+      nav.states { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+      nav.states a {
+        color: var(--ink);
+        border: 1px solid var(--line);
+        background: var(--card);
+        padding: 6px 10px;
+        text-decoration: none;
+      }
+      section.screen {
+        background: var(--card);
+        border: 1px solid var(--line);
+        padding: 20px;
+        margin-bottom: 28px;
+      }
+      h2 { margin-top: 0; font-size: 1.2rem; }
+      label { display: block; font-family: "Avenir Next", "Segoe UI", sans-serif; font-size: 0.9rem; margin-bottom: 6px; }
+      .row { display: flex; gap: 8px; flex-wrap: wrap; }
+      input, select, button {
+        font: inherit;
+        padding: 8px 10px;
+        border: 1px solid var(--line);
+        background: #fff;
+      }
+      button.primary { background: var(--signal); color: #fff; border-color: var(--signal); }
+      button:focus, input:focus, select:focus { outline: 3px solid var(--focus); outline-offset: 2px; }
+      ul { list-style: none; padding: 0; margin: 16px 0 0; }
+      li {
+        display: flex; justify-content: space-between; gap: 12px;
+        padding: 10px 0; border-bottom: 1px solid var(--line);
+        font-family: "Avenir Next", "Segoe UI", sans-serif;
+      }
+      .banner { padding: 10px 12px; margin: 12px 0; font-family: "Avenir Next", "Segoe UI", sans-serif; }
+      .banner.error { background: #f8e4dc; color: #7a2410; }
+      .banner.ok { background: #dceadf; color: var(--ok); }
+      .banner.load { background: #efe4d2; }
+      .empty { color: var(--muted); padding: 24px 0; }
+      .dialog {
+        border: 1px solid var(--ink);
+        padding: 16px;
+        max-width: 360px;
+        background: #fff;
+        margin-top: 12px;
+      }
+      @media (max-width: 640px) {
+        .row { flex-direction: column; }
+        li { flex-direction: column; }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Notify Mini</h1>
+      <p class="lead">Макет основного сценария: оператор добавляет подписчика и сразу видит его в списке.</p>
+      <nav class="states">
+        <a href="#empty">Пустой список</a>
+        <a href="#input">Ввод</a>
+        <a href="#loading">Загрузка</a>
+        <a href="#success">Успех</a>
+        <a href="#error">Ошибка</a>
+        <a href="#dialog">Диалог отписки</a>
+      </nav>
+    </header>
+    <main>
+      <section class="screen" id="empty">
+        <h2>1. Исходный экран, список пуст</h2>
+        <form>
+          <label for="name-empty">Имя подписчика</label>
+          <div class="row">
+            <input id="name-empty" />
+            <button class="primary" type="button">Подписать</button>
+          </div>
+        </form>
+        <p class="empty">Подписчиков пока нет. Добавьте первое имя в форме выше.</p>
+      </section>
+
+      <section class="screen" id="input">
+        <h2>2. Ввод данных</h2>
+        <form>
+          <label for="name-input">Имя подписчика</label>
+          <div class="row">
+            <input id="name-input" value="Анна" />
+            <button class="primary" type="button">Подписать</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="screen" id="loading">
+        <h2>3. Загрузка</h2>
+        <form>
+          <label for="name-load">Имя подписчика</label>
+          <div class="row">
+            <input id="name-load" value="Анна" disabled />
+            <button class="primary" type="button" disabled>Подписываем…</button>
+          </div>
+        </form>
+        <p class="banner load">Загружаем список подписчиков…</p>
+      </section>
+
+      <section class="screen" id="success">
+        <h2>4. Успешный результат</h2>
+        <p class="banner ok">Анна добавлена в список подписчиков.</p>
+        <ul>
+          <li><span>Анна</span><button type="button">Отписать</button></li>
+        </ul>
+      </section>
+
+      <section class="screen" id="error">
+        <h2>5. Ошибка</h2>
+        <form>
+          <label for="name-err">Имя подписчика</label>
+          <div class="row">
+            <input id="name-err" value="" />
+            <button class="primary" type="button">Подписать</button>
+          </div>
+        </form>
+        <p class="banner error">Введите имя подписчика. Поле не может быть пустым.</p>
+        <p class="banner error">Не удалось загрузить список. <button type="button">Повторить</button></p>
+      </section>
+
+      <section class="screen" id="dialog">
+        <h2>6. Подтверждение отписки</h2>
+        <div class="dialog" role="dialog" aria-labelledby="dlg-title">
+          <h3 id="dlg-title">Отписать Анну?</h3>
+          <p>Подписчик исчезнет из списка. Это действие можно повторить новой подпиской.</p>
+          <div class="row">
+            <button type="button">Отмена</button>
+            <button class="primary" type="button">Отписать</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

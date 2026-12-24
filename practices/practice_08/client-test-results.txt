@@ -1,0 +1,12 @@
+
+> notify-mini-frontend@1.0.0 test
+> vitest run
+
+
+ RUN  v5.1.2 /Users/uqoax/Documents/Programming /ITMO/вайбкод/я/ITMOv2/practices/practice_03/lab/demo/frontend
+
+
+ Test Files  1 passed (1)
+      Tests  12 passed (12)
+   Start at  11:35:57
+   Duration  3.50s (tests 66%, import 17%, environment 14%, setup 3%)
