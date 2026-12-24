@@ -4,7 +4,8 @@ from pathlib import Path
 from urllib.parse import urlparse, parse_qs
 from service import subscribe, unsubscribe, list_subscribers, list_records_raw
 
-WEB_DIR = Path(__file__).parent / "web"
+_FRONTEND_DIST = Path(__file__).parent / "frontend" / "dist"
+WEB_DIR = _FRONTEND_DIST if _FRONTEND_DIST.is_dir() else Path(__file__).parent / "web"
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -122,6 +123,14 @@ class Handler(BaseHTTPRequestHandler):
                 ctype = "text/css; charset=utf-8"
             elif path.suffix == ".js":
                 ctype = "application/javascript; charset=utf-8"
+            elif path.suffix == ".svg":
+                ctype = "image/svg+xml"
+            elif path.suffix == ".json":
+                ctype = "application/json; charset=utf-8"
+            elif path.suffix == ".map":
+                ctype = "application/json; charset=utf-8"
+            elif path.suffix == ".ico":
+                ctype = "image/x-icon"
             else:
                 ctype = "text/plain; charset=utf-8"
             self.send_response(200)
