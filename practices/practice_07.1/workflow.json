@@ -1,0 +1,538 @@
+{
+  "name": "Practice 7.1 AI Code Review",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Practice 7.1\n1. PR opened → review model 1\n2. `/make_ai_review` → model 1, skip if PR already in Data Table\n3. `/make_other_ai_review` → model 2\n4. Inline comments on each diff hunk\n\nCreate Data Table `reviewed_prs` with columns:\n- pr_id (string)\n- pr_number (string)\n- repo (string)\n- command (string)\n- model (string)",
+        "height": 420,
+        "width": 360
+      },
+      "id": "11111111-1111-4111-8111-111111111101",
+      "name": "README",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-520, 40]
+    },
+    {
+      "parameters": {
+        "owner": {
+          "__rl": true,
+          "value": "YOUR_GITHUB_LOGIN",
+          "mode": "name"
+        },
+        "repository": {
+          "__rl": true,
+          "value": "YOUR_TEST_REPO",
+          "mode": "name"
+        },
+        "events": ["pull_request"],
+        "options": {}
+      },
+      "id": "11111111-1111-4111-8111-111111111102",
+      "name": "PR Trigger",
+      "type": "n8n-nodes-base.githubTrigger",
+      "position": [-80, 160],
+      "webhookId": "a1b2c3d4-1111-4111-8111-111111111102",
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "owner": {
+          "__rl": true,
+          "value": "YOUR_GITHUB_LOGIN",
+          "mode": "name"
+        },
+        "repository": {
+          "__rl": true,
+          "value": "YOUR_TEST_REPO",
+          "mode": "name"
+        },
+        "events": ["issue_comment"],
+        "options": {}
+      },
+      "id": "11111111-1111-4111-8111-111111111103",
+      "name": "Comment Trigger",
+      "type": "n8n-nodes-base.githubTrigger",
+      "position": [-80, 520],
+      "webhookId": "a1b2c3d4-1111-4111-8111-111111111103",
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cond-pr-opened",
+              "leftValue": "={{ $json.body.action }}",
+              "rightValue": "opened",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "11111111-1111-4111-8111-111111111104",
+      "name": "PR opened?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [180, 160]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cond-comment-created",
+              "leftValue": "={{ $json.body.action }}",
+              "rightValue": "created",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "cond-is-pr",
+              "leftValue": "={{ $json.body.issue.pull_request }}",
+              "rightValue": "",
+              "operator": {
+                "type": "object",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "11111111-1111-4111-8111-111111111105",
+      "name": "PR comment created?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [180, 520]
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $json.body;\nreturn [{\n  json: {\n    owner: body.repository.owner.login,\n    repo: body.repository.name,\n    full_name: body.repository.full_name,\n    pr_number: body.number,\n    pr_id: String(body.pull_request.id),\n    head_sha: body.pull_request.head.sha,\n    trigger: 'pull_request_opened',\n    command: 'pr_opened',\n    model: 'primary'\n  }\n}];"
+      },
+      "id": "11111111-1111-4111-8111-111111111106",
+      "name": "Normalize PR",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [440, 160]
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $json.body;\nconst text = String(body.comment && body.comment.body ? body.comment.body : '').trim();\nlet command = '';\nlet model = 'primary';\nif (text === '/make_ai_review') {\n  command = '/make_ai_review';\n  model = 'primary';\n} else if (text === '/make_other_ai_review') {\n  command = '/make_other_ai_review';\n  model = 'secondary';\n}\nreturn [{\n  json: {\n    owner: body.repository.owner.login,\n    repo: body.repository.name,\n    full_name: body.repository.full_name,\n    pr_number: body.issue.number,\n    pr_id: '',\n    head_sha: '',\n    trigger: 'issue_comment',\n    command,\n    model,\n    comment_body: text\n  }\n}];"
+      },
+      "id": "11111111-1111-4111-8111-111111111107",
+      "name": "Normalize Comment",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [440, 520]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cond-known-command",
+              "leftValue": "={{ $json.command }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "11111111-1111-4111-8111-111111111108",
+      "name": "Known command?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [680, 520]
+    },
+    {
+      "parameters": {
+        "url": "=https://api.github.com/repos/{{ $json.full_name }}/pulls/{{ $json.pr_number }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github+json"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "11111111-1111-4111-8111-111111111109",
+      "name": "Get PR",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [920, 320]
+    },
+    {
+      "parameters": {
+        "jsCode": "function firstJson(name) {\n  try {\n    return $(name).first().json;\n  } catch (e) {\n    return null;\n  }\n}\nconst fromPr = firstJson('Normalize PR');\nconst fromComment = firstJson('Normalize Comment');\nconst base = fromPr && fromPr.pr_number ? fromPr : fromComment;\nconst pr = $json;\nreturn [{\n  json: {\n    ...base,\n    pr_id: String(pr.id),\n    pr_number: pr.number,\n    head_sha: pr.head && pr.head.sha ? pr.head.sha : base.head_sha,\n    pr_title: pr.title || ''\n  }\n}];"
+      },
+      "id": "11111111-1111-4111-8111-111111111110",
+      "name": "Build Context",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1160, 320]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cond-dedup-command",
+              "leftValue": "={{ $json.command }}",
+              "rightValue": "/make_ai_review",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "11111111-1111-4111-8111-111111111111",
+      "name": "Need dedup?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [1400, 320]
+    },
+    {
+      "parameters": {
+        "resource": "row",
+        "operation": "rowNotExists",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "reviewed_prs"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "pr_id",
+              "condition": "eq",
+              "keyValue": "={{ $json.pr_id }}"
+            }
+          ]
+        }
+      },
+      "id": "11111111-1111-4111-8111-111111111112",
+      "name": "PR not reviewed yet?",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [1640, 200]
+    },
+    {
+      "parameters": {
+        "url": "=https://api.github.com/repos/{{ $json.full_name }}/pulls/{{ $json.pr_number }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github.v3.diff"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "11111111-1111-4111-8111-111111111113",
+      "name": "Get PR Diff",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1880, 320]
+    },
+    {
+      "parameters": {
+        "jsCode": "const ctx = $('Build Context').first().json;\nconst raw = $json.data !== undefined ? $json.data : ($json.body !== undefined ? $json.body : $json);\nconst diff = typeof raw === 'string' ? raw : JSON.stringify(raw);\n\nfunction parseDiff(diffText) {\n  const hunks = [];\n  const lines = String(diffText).split('\\n');\n  let path = '';\n  let hunk = null;\n  let newLine = 0;\n  let oldLine = 0;\n  for (const line of lines) {\n    if (line.startsWith('diff --git ')) {\n      hunk = null;\n      continue;\n    }\n    if (line.startsWith('+++ ')) {\n      const p = line.slice(4).trim();\n      if (p !== '/dev/null') path = p.replace(/^b\\//, '');\n      continue;\n    }\n    const hunkMatch = line.match(/^@@ -(\\d+)(?:,\\d+)? \\+(\\d+)(?:,\\d+)? @@/);\n    if (hunkMatch) {\n      oldLine = parseInt(hunkMatch[1], 10);\n      newLine = parseInt(hunkMatch[2], 10);\n      hunk = {\n        path,\n        header: line,\n        start_line: newLine,\n        comment_line: newLine,\n        comment_side: 'RIGHT',\n        has_right: false,\n        text: line + '\\n'\n      };\n      hunks.push(hunk);\n      continue;\n    }\n    if (!hunk) continue;\n    hunk.text += line + '\\n';\n    if (line.startsWith('+') && !line.startsWith('+++')) {\n      hunk.has_right = true;\n      hunk.comment_line = newLine;\n      hunk.comment_side = 'RIGHT';\n      newLine += 1;\n    } else if (line.startsWith('-') && !line.startsWith('---')) {\n      if (!hunk.has_right) {\n        hunk.comment_line = oldLine;\n        hunk.comment_side = 'LEFT';\n      }\n      oldLine += 1;\n    } else if (!line.startsWith('\\\\')) {\n      if (!hunk.has_right) {\n        hunk.comment_line = newLine;\n        hunk.comment_side = 'RIGHT';\n      }\n      newLine += 1;\n      oldLine += 1;\n    }\n  }\n  return hunks.filter(h => h.path);\n}\n\nconst blocks = parseDiff(diff);\nreturn [{\n  json: {\n    ...ctx,\n    diff,\n    blocks,\n    blocks_text: blocks.map((b, i) => `BLOCK ${i + 1}\\npath: ${b.path}\\nline: ${b.comment_line}\\nside: ${b.comment_side}\\n${b.text}`).join('\\n-----\\n')\n  }\n}];"
+      },
+      "id": "11111111-1111-4111-8111-111111111114",
+      "name": "Parse Diff Blocks",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2120, 320]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cond-secondary-model",
+              "leftValue": "={{ $json.model }}",
+              "rightValue": "secondary",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "11111111-1111-4111-8111-111111111115",
+      "name": "Second model?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [2360, 320]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "openai/gpt-5.2",
+          "mode": "list",
+          "cachedResultName": "openai/gpt-5.2"
+        },
+        "options": {}
+      },
+      "id": "11111111-1111-4111-8111-111111111116",
+      "name": "Primary Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "position": [2580, 620],
+      "typeVersion": 1.2
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "openai/gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "openai/gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "id": "11111111-1111-4111-8111-111111111117",
+      "name": "Secondary Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "position": [2580, 40],
+      "typeVersion": 1.2
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a senior code reviewer. Model: PRIMARY.\nReview ONLY the changed blocks below. For EACH block return one inline comment.\nFind bugs, security issues, regressions, performance problems and best-practice violations.\nReturn ONLY valid JSON, no markdown:\n{\n  \"summary\": \"short overall review\",\n  \"comments\": [\n    {\"path\": \"file.py\", \"line\": 12, \"side\": \"RIGHT\", \"body\": \"comment for this block\"}\n  ]\n}\nUse the exact path/line/side from each block. comments.length must equal the number of blocks.\n\nPR: {{ $json.full_name }}#{{ $json.pr_number }}\nCommand: {{ $json.command }}\n\n{{ $json.blocks_text }}",
+        "options": {
+          "systemMessage": "Reply with JSON only."
+        }
+      },
+      "id": "11111111-1111-4111-8111-111111111118",
+      "name": "Primary Review Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "position": [2620, 440],
+      "typeVersion": 1.9
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a senior code reviewer. Model: SECONDARY.\nReview ONLY the changed blocks below. For EACH block return one inline comment.\nFind bugs, security issues, regressions, performance problems and best-practice violations.\nReturn ONLY valid JSON, no markdown:\n{\n  \"summary\": \"short overall review\",\n  \"comments\": [\n    {\"path\": \"file.py\", \"line\": 12, \"side\": \"RIGHT\", \"body\": \"comment for this block\"}\n  ]\n}\nUse the exact path/line/side from each block. comments.length must equal the number of blocks.\n\nPR: {{ $json.full_name }}#{{ $json.pr_number }}\nCommand: {{ $json.command }}\n\n{{ $json.blocks_text }}",
+        "options": {
+          "systemMessage": "Reply with JSON only."
+        }
+      },
+      "id": "11111111-1111-4111-8111-111111111119",
+      "name": "Secondary Review Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "position": [2620, 200],
+      "typeVersion": 1.9
+    },
+    {
+      "parameters": {
+        "jsCode": "const ctx = $('Parse Diff Blocks').first().json;\nconst raw = String($json.output || $json.text || '');\nfunction extractJson(text) {\n  const trimmed = text.trim();\n  const fenced = trimmed.match(/```(?:json)?\\s*([\\s\\S]*?)```/i);\n  const candidate = fenced ? fenced[1].trim() : trimmed;\n  const start = candidate.indexOf('{');\n  const end = candidate.lastIndexOf('}');\n  if (start === -1 || end === -1) throw new Error('Model did not return JSON');\n  return JSON.parse(candidate.slice(start, end + 1));\n}\nconst parsed = extractJson(raw);\nconst byKey = new Map();\nfor (const c of parsed.comments || []) {\n  byKey.set(`${c.path}:${c.line}:${c.side || 'RIGHT'}`, c);\n}\nconst comments = ctx.blocks.map((block) => {\n  const found = byKey.get(`${block.path}:${block.comment_line}:${block.comment_side}`) || {};\n  return {\n    path: block.path,\n    line: block.comment_line,\n    side: block.comment_side,\n    body: String(found.body || parsed.summary || 'Review comment for this changed block.')\n  };\n});\nconst modelLabel = ctx.model === 'secondary' ? 'SECONDARY' : 'PRIMARY';\nconst reviewBody = {\n  commit_id: ctx.head_sha,\n  event: 'COMMENT',\n  body: `AI review (${modelLabel}, ${ctx.command})\\n\\n${parsed.summary || raw}`,\n  comments\n};\nreturn [{\n  json: {\n    ...ctx,\n    model_label: modelLabel,\n    review_body: reviewBody,\n    comments_count: comments.length\n  }\n}];"
+      },
+      "id": "11111111-1111-4111-8111-111111111120",
+      "name": "Build Inline Review",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2920, 320]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.github.com/repos/{{ $json.full_name }}/pulls/{{ $json.pr_number }}/reviews",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github+json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.review_body }}",
+        "options": {}
+      },
+      "id": "11111111-1111-4111-8111-111111111121",
+      "name": "Post Inline Review",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [3160, 320]
+    },
+    {
+      "parameters": {
+        "resource": "row",
+        "operation": "insert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "reviewed_prs"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "pr_id": "={{ $('Build Inline Review').first().json.pr_id }}",
+            "pr_number": "={{ String($('Build Inline Review').first().json.pr_number) }}",
+            "repo": "={{ $('Build Inline Review').first().json.full_name }}",
+            "command": "={{ $('Build Inline Review').first().json.command }}",
+            "model": "={{ $('Build Inline Review').first().json.model_label }}"
+          },
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "11111111-1111-4111-8111-111111111122",
+      "name": "Save PR to Data Table",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [3400, 320]
+    }
+  ],
+  "connections": {
+    "PR Trigger": {
+      "main": [[{ "node": "PR opened?", "type": "main", "index": 0 }]]
+    },
+    "PR opened?": {
+      "main": [
+        [{ "node": "Normalize PR", "type": "main", "index": 0 }],
+        []
+      ]
+    },
+    "Normalize PR": {
+      "main": [[{ "node": "Get PR", "type": "main", "index": 0 }]]
+    },
+    "Comment Trigger": {
+      "main": [[{ "node": "PR comment created?", "type": "main", "index": 0 }]]
+    },
+    "PR comment created?": {
+      "main": [
+        [{ "node": "Normalize Comment", "type": "main", "index": 0 }],
+        []
+      ]
+    },
+    "Normalize Comment": {
+      "main": [[{ "node": "Known command?", "type": "main", "index": 0 }]]
+    },
+    "Known command?": {
+      "main": [
+        [{ "node": "Get PR", "type": "main", "index": 0 }],
+        []
+      ]
+    },
+    "Get PR": {
+      "main": [[{ "node": "Build Context", "type": "main", "index": 0 }]]
+    },
+    "Build Context": {
+      "main": [[{ "node": "Need dedup?", "type": "main", "index": 0 }]]
+    },
+    "Need dedup?": {
+      "main": [
+        [{ "node": "PR not reviewed yet?", "type": "main", "index": 0 }],
+        [{ "node": "Get PR Diff", "type": "main", "index": 0 }]
+      ]
+    },
+    "PR not reviewed yet?": {
+      "main": [[{ "node": "Get PR Diff", "type": "main", "index": 0 }]]
+    },
+    "Get PR Diff": {
+      "main": [[{ "node": "Parse Diff Blocks", "type": "main", "index": 0 }]]
+    },
+    "Parse Diff Blocks": {
+      "main": [[{ "node": "Second model?", "type": "main", "index": 0 }]]
+    },
+    "Second model?": {
+      "main": [
+        [{ "node": "Secondary Review Agent", "type": "main", "index": 0 }],
+        [{ "node": "Primary Review Agent", "type": "main", "index": 0 }]
+      ]
+    },
+    "Primary Chat Model": {
+      "ai_languageModel": [[{ "node": "Primary Review Agent", "type": "ai_languageModel", "index": 0 }]]
+    },
+    "Secondary Chat Model": {
+      "ai_languageModel": [[{ "node": "Secondary Review Agent", "type": "ai_languageModel", "index": 0 }]]
+    },
+    "Primary Review Agent": {
+      "main": [[{ "node": "Build Inline Review", "type": "main", "index": 0 }]]
+    },
+    "Secondary Review Agent": {
+      "main": [[{ "node": "Build Inline Review", "type": "main", "index": 0 }]]
+    },
+    "Build Inline Review": {
+      "main": [[{ "node": "Post Inline Review", "type": "main", "index": 0 }]]
+    },
+    "Post Inline Review": {
+      "main": [[{ "node": "Save PR to Data Table", "type": "main", "index": 0 }]]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
