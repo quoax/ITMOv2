@@ -1,0 +1,1164 @@
+{
+  "name": "My workflow 5",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "# Задача:\n- у нас есть поток issues и нам нужно сделать категоризацию их по типам bug | feature | task",
+        "height": 192,
+        "width": 304
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -320,
+        -320
+      ],
+      "typeVersion": 1,
+      "id": "af931a18-b834-4849-91cc-6b4c67177e8e",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "# Trigger on issue"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -608,
+        -96
+      ],
+      "typeVersion": 1,
+      "id": "d7d9619c-a898-4cbd-bdf2-3728bbf8d968",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "# Request data"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -288,
+        -112
+      ],
+      "typeVersion": 1,
+      "id": "95975d57-492e-4daf-9fe4-cc92c57099c2",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "# AI"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        16,
+        -96
+      ],
+      "typeVersion": 1,
+      "id": "46a042ee-98aa-4ae7-8e77-00004e2276f5",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "content": "# Switch label"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        320,
+        -64
+      ],
+      "typeVersion": 1,
+      "id": "c8198997-0a64-47a5-9218-fe33d819fe96",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "content": "# Update issue"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        640,
+        -96
+      ],
+      "typeVersion": 1,
+      "id": "553a267a-1342-433c-a35d-f48e620038ba",
+      "name": "Sticky Note5"
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "owner": {
+          "__rl": true,
+          "value": "quoax",
+          "mode": "list",
+          "cachedResultName": "quoax",
+          "cachedResultUrl": "https://github.com/quoax"
+        },
+        "repository": {
+          "__rl": true,
+          "value": "ITMOv2",
+          "mode": "list",
+          "cachedResultName": "ITMOv2",
+          "cachedResultUrl": "https://github.com/quoax/ITMOv2"
+        },
+        "events": [
+          "issues"
+        ],
+        "options": {}
+      },
+      "type": "n8n-nodes-base.githubTrigger",
+      "typeVersion": 1,
+      "position": [
+        -528,
+        160
+      ],
+      "id": "5e20c86b-952a-4a06-b2e0-1e391c1173ca",
+      "name": "Github Trigger",
+      "webhookId": "05cf2dad-bcbf-45c2-8f79-552aa263df95",
+      "credentials": {
+        "githubOAuth2Api": {
+          "id": "F9l7pzKszsBsOQoP",
+          "name": "GitHub account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "opened",
+              "leftValue": "={{ $json.body.action }}",
+              "rightValue": "opened",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -304,
+        160
+      ],
+      "id": "16b7c43a-f3c5-45ee-b3bb-866f3f0f26dd",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "9usALzW42EtCIKbt",
+          "cachedResultName": "processed_issues"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "issue_id",
+              "keyValue": "={{ String($('Github Trigger').item.json.body.issue.number) }}"
+            }
+          ]
+        },
+        "limit": 1
+      },
+      "id": "d3b47efa-439b-493f-9ad7-fea9a30ae8e3",
+      "name": "Get processed issue",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        -80,
+        160
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "has-issue",
+              "leftValue": "={{ $json.issue_id }}",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "f56f8ba0-f794-40a0-835a-67e0f8a5de97",
+      "name": "Already processed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        144,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "Y2GHL69Kyy6CwF5X",
+          "cachedResultName": "Issue Classifier Sub-workflow"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "title": "={{ $('Github Trigger').item.json.body.issue.title }}",
+            "body": "={{ $('Github Trigger').item.json.body.issue.body || '' }}"
+          },
+          "schema": [
+            {
+              "id": "title",
+              "displayName": "title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "body",
+              "displayName": "body",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "b6d08c60-5436-483e-8c8d-4fafc5363e11",
+      "name": "Call classifier",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        416,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "type",
+              "name": "type",
+              "type": "string",
+              "value": "={{ $json.type }}"
+            },
+            {
+              "id": "confidence",
+              "name": "confidence",
+              "type": "number",
+              "value": "={{ $json.confidence }}"
+            },
+            {
+              "id": "route",
+              "name": "route",
+              "type": "string",
+              "value": "={{ Number($json.confidence) < 0.8 || !['bug','task','feature'].includes(String($json.type || '').toLowerCase()) ? 'unknown' : String($json.type).toLowerCase() }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "d7c5d25c-453a-4d10-ad49-3460a0011159",
+      "name": "Normalize classification",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        640,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "bug",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "bug"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "task",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "task"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "feature",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "feature"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "unknown",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "unknown"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "fallback"
+        }
+      },
+      "id": "e692f283-20b9-412b-9101-66ed3fa26982",
+      "name": "Route by type",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        816,
+        288
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "operation": "edit",
+        "owner": {
+          "__rl": true,
+          "value": "quoax",
+          "mode": "list",
+          "cachedResultName": "quoax",
+          "cachedResultUrl": "https://github.com/quoax"
+        },
+        "repository": {
+          "__rl": true,
+          "value": "ITMOv2",
+          "mode": "list",
+          "cachedResultName": "ITMOv2",
+          "cachedResultUrl": "https://github.com/quoax/ITMOv2"
+        },
+        "issueNumber": "={{ $('Github Trigger').item.json.body.issue.number }}",
+        "editFields": {
+          "labels": [
+            {
+              "label": "bug"
+            }
+          ]
+        }
+      },
+      "id": "1945cfcd-5a80-4515-bbef-08068ab7f956",
+      "name": "Label bug",
+      "type": "n8n-nodes-base.github",
+      "typeVersion": 1.1,
+      "position": [
+        1040,
+        48
+      ],
+      "webhookId": "547a0d55-cc99-4d8f-b65f-e926731fc54e",
+      "credentials": {
+        "githubOAuth2Api": {
+          "id": "F9l7pzKszsBsOQoP",
+          "name": "GitHub account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "operation": "createComment",
+        "owner": {
+          "__rl": true,
+          "value": "quoax",
+          "mode": "list",
+          "cachedResultName": "quoax",
+          "cachedResultUrl": "https://github.com/quoax"
+        },
+        "repository": {
+          "__rl": true,
+          "value": "ITMOv2",
+          "mode": "list",
+          "cachedResultName": "ITMOv2",
+          "cachedResultUrl": "https://github.com/quoax/ITMOv2"
+        },
+        "issueNumber": "={{ $('Github Trigger').item.json.body.issue.number }}",
+        "body": "Похоже на баг. Поставил лейбл `bug`. Если это не баг, напишите в комментарии."
+      },
+      "id": "130fb033-f0b0-4175-8c6f-01a6f7479604",
+      "name": "Comment bug",
+      "type": "n8n-nodes-base.github",
+      "typeVersion": 1.1,
+      "position": [
+        1264,
+        48
+      ],
+      "webhookId": "76431920-8cdb-4024-bb17-ae1e098048da",
+      "credentials": {
+        "githubOAuth2Api": {
+          "id": "F9l7pzKszsBsOQoP",
+          "name": "GitHub account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "operation": "edit",
+        "owner": {
+          "__rl": true,
+          "value": "quoax",
+          "mode": "list",
+          "cachedResultName": "quoax",
+          "cachedResultUrl": "https://github.com/quoax"
+        },
+        "repository": {
+          "__rl": true,
+          "value": "ITMOv2",
+          "mode": "list",
+          "cachedResultName": "ITMOv2",
+          "cachedResultUrl": "https://github.com/quoax/ITMOv2"
+        },
+        "issueNumber": "={{ $('Github Trigger').item.json.body.issue.number }}",
+        "editFields": {
+          "labels": [
+            {
+              "label": "task"
+            }
+          ]
+        }
+      },
+      "id": "13409a25-4612-4505-a63a-e54aa464ee76",
+      "name": "Label task",
+      "type": "n8n-nodes-base.github",
+      "typeVersion": 1.1,
+      "position": [
+        1040,
+        208
+      ],
+      "webhookId": "db69a718-0c94-4b6c-8581-e794b4378f04",
+      "credentials": {
+        "githubOAuth2Api": {
+          "id": "F9l7pzKszsBsOQoP",
+          "name": "GitHub account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "operation": "createComment",
+        "owner": {
+          "__rl": true,
+          "value": "quoax",
+          "mode": "list",
+          "cachedResultName": "quoax",
+          "cachedResultUrl": "https://github.com/quoax"
+        },
+        "repository": {
+          "__rl": true,
+          "value": "ITMOv2",
+          "mode": "list",
+          "cachedResultName": "ITMOv2",
+          "cachedResultUrl": "https://github.com/quoax/ITMOv2"
+        },
+        "issueNumber": "={{ $('Github Trigger').item.json.body.issue.number }}",
+        "body": "Похоже на задачу. Поставил лейбл `task`. Если это не задача, напишите в комментарии."
+      },
+      "id": "9a4ba848-a560-44f7-b163-b40eaf7c2aba",
+      "name": "Comment task",
+      "type": "n8n-nodes-base.github",
+      "typeVersion": 1.1,
+      "position": [
+        1264,
+        208
+      ],
+      "webhookId": "42769efc-3a05-401f-8c8c-adc2444d905f",
+      "credentials": {
+        "githubOAuth2Api": {
+          "id": "F9l7pzKszsBsOQoP",
+          "name": "GitHub account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "operation": "edit",
+        "owner": {
+          "__rl": true,
+          "value": "quoax",
+          "mode": "list",
+          "cachedResultName": "quoax",
+          "cachedResultUrl": "https://github.com/quoax"
+        },
+        "repository": {
+          "__rl": true,
+          "value": "ITMOv2",
+          "mode": "list",
+          "cachedResultName": "ITMOv2",
+          "cachedResultUrl": "https://github.com/quoax/ITMOv2"
+        },
+        "issueNumber": "={{ $('Github Trigger').item.json.body.issue.number }}",
+        "editFields": {
+          "labels": [
+            {
+              "label": "feature"
+            }
+          ]
+        }
+      },
+      "id": "5e4f341e-386e-4143-93b4-2e1046b87102",
+      "name": "Label feature",
+      "type": "n8n-nodes-base.github",
+      "typeVersion": 1.1,
+      "position": [
+        1040,
+        368
+      ],
+      "webhookId": "b6e45e54-efd5-4ed0-9c0e-22af6a4be481",
+      "credentials": {
+        "githubOAuth2Api": {
+          "id": "F9l7pzKszsBsOQoP",
+          "name": "GitHub account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "operation": "createComment",
+        "owner": {
+          "__rl": true,
+          "value": "quoax",
+          "mode": "list",
+          "cachedResultName": "quoax",
+          "cachedResultUrl": "https://github.com/quoax"
+        },
+        "repository": {
+          "__rl": true,
+          "value": "ITMOv2",
+          "mode": "list",
+          "cachedResultName": "ITMOv2",
+          "cachedResultUrl": "https://github.com/quoax/ITMOv2"
+        },
+        "issueNumber": "={{ $('Github Trigger').item.json.body.issue.number }}",
+        "body": "Похоже на запрос фичи. Поставил лейбл `feature`. Если это не фича, напишите в комментарии."
+      },
+      "id": "abcbc6fc-abc3-4a13-abfe-5fcae5e5dd10",
+      "name": "Comment feature",
+      "type": "n8n-nodes-base.github",
+      "typeVersion": 1.1,
+      "position": [
+        1264,
+        368
+      ],
+      "webhookId": "74dae2fd-1e44-4e6a-9a25-f685eeb02aac",
+      "credentials": {
+        "githubOAuth2Api": {
+          "id": "F9l7pzKszsBsOQoP",
+          "name": "GitHub account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "operation": "edit",
+        "owner": {
+          "__rl": true,
+          "value": "quoax",
+          "mode": "list",
+          "cachedResultName": "quoax",
+          "cachedResultUrl": "https://github.com/quoax"
+        },
+        "repository": {
+          "__rl": true,
+          "value": "ITMOv2",
+          "mode": "list",
+          "cachedResultName": "ITMOv2",
+          "cachedResultUrl": "https://github.com/quoax/ITMOv2"
+        },
+        "issueNumber": "={{ $('Github Trigger').item.json.body.issue.number }}",
+        "editFields": {
+          "labels": [
+            {
+              "label": "needs-triage"
+            }
+          ]
+        }
+      },
+      "id": "c399cfd1-097f-4e77-9fdc-59e0f373774b",
+      "name": "Label needs-triage",
+      "type": "n8n-nodes-base.github",
+      "typeVersion": 1.1,
+      "position": [
+        1040,
+        528
+      ],
+      "webhookId": "08f61a60-63c0-4c23-a5ea-3bfd8071d87e",
+      "credentials": {
+        "githubOAuth2Api": {
+          "id": "F9l7pzKszsBsOQoP",
+          "name": "GitHub account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "assoc-none",
+              "leftValue": "={{ $('Github Trigger').item.json.body.issue.author_association }}",
+              "rightValue": "NONE",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "4f72395e-89a6-48b5-be62-9cfe4bec6635",
+      "name": "First-time contributor?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1488,
+        288
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "operation": "edit",
+        "owner": {
+          "__rl": true,
+          "value": "quoax",
+          "mode": "list",
+          "cachedResultName": "quoax",
+          "cachedResultUrl": "https://github.com/quoax"
+        },
+        "repository": {
+          "__rl": true,
+          "value": "ITMOv2",
+          "mode": "list",
+          "cachedResultName": "ITMOv2",
+          "cachedResultUrl": "https://github.com/quoax/ITMOv2"
+        },
+        "issueNumber": "={{ $('Github Trigger').item.json.body.issue.number }}",
+        "editFields": {
+          "labels": [
+            {
+              "label": "={{ $('Normalize classification').item.json.route === 'unknown' ? 'needs-triage' : $('Normalize classification').item.json.route }}"
+            },
+            {
+              "label": "first-time-contributor"
+            }
+          ]
+        }
+      },
+      "id": "52bcc5b2-69c7-48b7-a638-a091997c71e1",
+      "name": "Label first-time",
+      "type": "n8n-nodes-base.github",
+      "typeVersion": 1.1,
+      "position": [
+        1712,
+        160
+      ],
+      "webhookId": "dcb574ca-f219-4942-be40-c9c0b553f78b",
+      "credentials": {
+        "githubOAuth2Api": {
+          "id": "F9l7pzKszsBsOQoP",
+          "name": "GitHub account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "operation": "createComment",
+        "owner": {
+          "__rl": true,
+          "value": "quoax",
+          "mode": "list",
+          "cachedResultName": "quoax",
+          "cachedResultUrl": "https://github.com/quoax"
+        },
+        "repository": {
+          "__rl": true,
+          "value": "ITMOv2",
+          "mode": "list",
+          "cachedResultName": "ITMOv2",
+          "cachedResultUrl": "https://github.com/quoax/ITMOv2"
+        },
+        "issueNumber": "={{ $('Github Trigger').item.json.body.issue.number }}",
+        "body": "=Привет @{{ $('Github Trigger').item.json.body.issue.user.login }}! Рады вашему Issue. Вот ссылка на CONTRIBUTING.md: https://github.com/quoax/ITMOv2/blob/main/CONTRIBUTING.md"
+      },
+      "id": "bf2e85f4-1150-4b5d-ae1d-825a5486ac82",
+      "name": "Greet first-time",
+      "type": "n8n-nodes-base.github",
+      "typeVersion": 1.1,
+      "position": [
+        1936,
+        160
+      ],
+      "webhookId": "beb755d5-90a7-422d-ab54-e09de08c4f5e",
+      "credentials": {
+        "githubOAuth2Api": {
+          "id": "F9l7pzKszsBsOQoP",
+          "name": "GitHub account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "9usALzW42EtCIKbt",
+          "cachedResultName": "processed_issues"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "issue_id": "={{ String($('Github Trigger').item.json.body.issue.number) }}",
+            "author": "={{ $('Github Trigger').item.json.body.issue.user.login }}",
+            "created_at": "={{ $('Github Trigger').item.json.body.issue.created_at }}"
+          },
+          "schema": [
+            {
+              "id": "issue_id",
+              "displayName": "issue_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "author",
+              "displayName": "author",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "592f5def-73cd-456e-bcfa-d2d824440f66",
+      "name": "Save processed issue",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2160,
+        288
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Github Trigger": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Get processed issue",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get processed issue": {
+      "main": [
+        [
+          {
+            "node": "Already processed?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Already processed?": {
+      "main": [
+        null,
+        [
+          {
+            "node": "Call classifier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call classifier": {
+      "main": [
+        [
+          {
+            "node": "Normalize classification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize classification": {
+      "main": [
+        [
+          {
+            "node": "Route by type",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route by type": {
+      "main": [
+        [
+          {
+            "node": "Label bug",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Label task",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Label feature",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Label needs-triage",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Label needs-triage",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Label bug": {
+      "main": [
+        [
+          {
+            "node": "Comment bug",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Label task": {
+      "main": [
+        [
+          {
+            "node": "Comment task",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Label feature": {
+      "main": [
+        [
+          {
+            "node": "Comment feature",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Comment bug": {
+      "main": [
+        [
+          {
+            "node": "First-time contributor?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Comment task": {
+      "main": [
+        [
+          {
+            "node": "First-time contributor?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Comment feature": {
+      "main": [
+        [
+          {
+            "node": "First-time contributor?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Label needs-triage": {
+      "main": [
+        [
+          {
+            "node": "First-time contributor?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "First-time contributor?": {
+      "main": [
+        [
+          {
+            "node": "Label first-time",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Save processed issue",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Label first-time": {
+      "main": [
+        [
+          {
+            "node": "Greet first-time",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Greet first-time": {
+      "main": [
+        [
+          {
+            "node": "Save processed issue",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "cb79ec13-6f62-4666-a62e-9eb8a76e6bd6",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "aiBuilderAssisted": true,
+    "builderVariant": "mcp"
+  },
+  "nodeGroups": [
+    {
+      "id": "14cb28ca-75cf-4f62-b0ff-907105dc3099",
+      "name": "Skip known issues",
+      "nodeNames": [
+        "Get processed issue",
+        "Already processed?"
+      ],
+      "description": "Looks up the Issue number and stops if this Issue was already answered."
+    },
+    {
+      "id": "d4bfba63-1a0f-4a43-98ac-21ba29453d82",
+      "name": "Classify the issue",
+      "nodeNames": [
+        "Call classifier",
+        "Normalize classification"
+      ],
+      "description": "Sends the title and body to the classifier and prepares the route."
+    },
+    {
+      "id": "31b10ad2-1f2b-4299-aecc-61b4e3b3bc14",
+      "name": "Reply to bug",
+      "nodeNames": [
+        "Label bug",
+        "Comment bug"
+      ],
+      "description": "Adds the bug label and posts a short comment on the Issue."
+    },
+    {
+      "id": "9c375d10-17b7-45af-b516-8c9b904cce3e",
+      "name": "Reply to task",
+      "nodeNames": [
+        "Label task",
+        "Comment task"
+      ],
+      "description": "Adds the task label and posts a short comment on the Issue."
+    },
+    {
+      "id": "2a518e88-3e08-46bb-b1e2-c09f857be12f",
+      "name": "Reply to feature",
+      "nodeNames": [
+        "Label feature",
+        "Comment feature"
+      ],
+      "description": "Adds the feature label and posts a short comment on the Issue."
+    },
+    {
+      "id": "3a58e306-07d4-4fba-8701-bd1f8d3ab5c8",
+      "name": "Greet new contributor",
+      "nodeNames": [
+        "Label first-time",
+        "Greet first-time"
+      ],
+      "description": "Adds the first-time label and posts a welcome with the contributing guide."
+    }
+  ],
+  "id": "EVN8Ry0ctt9L5cVq",
+  "tags": []
+}
