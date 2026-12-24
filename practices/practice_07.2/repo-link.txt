@@ -1,0 +1,7 @@
+https://github.com/quoax/ITMOv2
+
+Issues:
+- bug: https://github.com/quoax/ITMOv2/issues/9
+- task: https://github.com/quoax/ITMOv2/issues/10
+- feature: https://github.com/quoax/ITMOv2/issues/11
+- needs-triage: https://github.com/quoax/ITMOv2/issues/12
